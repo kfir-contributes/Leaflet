@@ -1,0 +1,19 @@
+name: Verify contribution
+on:
+  push:
+    branches: [ci/verify-wms-axis-order]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - run: npm run lint && npm run lint:docs && npm run typecheck && npm run build && npm run test:types
