@@ -1,4 +1,4 @@
-import {LatLng, LeafletMap, Polygon, Rectangle} from 'leaflet';
+import {DivIcon, LatLng, LeafletMap, Marker, Polygon, Rectangle} from 'leaflet';
 import sinon from 'sinon';
 import {createContainer, removeMapContainer, Finger} from '../../SpecHelper.js';
 
@@ -53,6 +53,22 @@ describe('PinchZoomHandler', () => {
 
 		new Finger('touch').moveTo(275, 300).down().moveBy(-200, 0).up();
 		new Finger('touch').moveTo(325, 300).down().moveBy(200, 0).up();
+	});
+
+	it('zooms when both touches start on the same interactive marker', async () => {
+		map.setView([0, 0], 1);
+		const marker = new Marker([0, 0], {icon: new DivIcon({iconSize: [100, 100]})}).addTo(map);
+		const icon = marker.getElement();
+		const {left, top, width, height} = icon.getBoundingClientRect();
+		const x = left + width / 2, y = top + height / 2;
+		expect(document.elementFromPoint(x - 20, y)).to.equal(icon);
+		expect(document.elementFromPoint(x + 20, y)).to.equal(icon);
+
+		await Promise.all([
+			new Finger('touch').moveTo(x - 20, y).down().moveBy(-140, 0).up(),
+			new Finger('touch').moveTo(x + 20, y).down().moveBy(140, 0).up()
+		]);
+		expect(map.getZoom()).to.equal(4);
 	});
 
 	it('Decreases zoom when pinching in', (done) => {
