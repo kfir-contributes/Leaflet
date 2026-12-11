@@ -1,0 +1,17 @@
+name: Compare marker pinch across Leaflet releases
+on:
+  push:
+    branches: [investigate/marker-pinch-release-comparison]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright
+      - run: python marker_pinch.py
